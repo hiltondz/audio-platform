@@ -59,6 +59,11 @@ export async function POST(request: Request) {
     line_items: [{ price: selection.priceId, quantity: 1 }],
     success_url: `${siteUrl}/dashboard/billing?success=1`,
     cancel_url: `${siteUrl}/dashboard/billing?canceled=1`,
+    // Stripe's "Managed Payments" (merchant-of-record) is on by default for
+    // new accounts and requires every product to carry a tax_code, which
+    // ours don't. We handle our own tax situation, so opt this session out
+    // rather than tagging every price with a Stripe tax code.
+    managed_payments: { enabled: false },
     metadata: {
       user_id: user.id,
       kind,
