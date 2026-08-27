@@ -31,9 +31,14 @@ returns trigger as $$
 begin
   insert into public.profiles (id, email)
   values (new.id, new.email);
+
+  -- Starter credits so the free tier has something to try TTS/STT with.
+  insert into public.credits_ledger (user_id, amount, reason)
+  values (new.id, 20, 'signup_bonus');
+
   return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = public;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -110,6 +115,15 @@ create policy "Users can view their own jobs"
   on public.jobs for select
   using (auth.uid() = user_id);
 
+create policy "Users can create their own jobs"
+  on public.jobs for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update their own jobs"
+  on public.jobs for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 create index if not exists jobs_user_id_idx on public.jobs(user_id);
 create index if not exists jobs_status_idx on public.jobs(status);
 
@@ -139,6 +153,10 @@ alter table public.media_assets enable row level security;
 create policy "Users can view their own media assets"
   on public.media_assets for select
   using (auth.uid() = user_id);
+
+create policy "Users can create their own media assets"
+  on public.media_assets for insert
+  with check (auth.uid() = user_id);
 
 create index if not exists media_assets_job_id_idx on public.media_assets(job_id);
 
@@ -177,3 +195,85 @@ create policy "Users can access their own files in the media bucket"
 create policy "Users can upload to their own folder in the media bucket"
   on storage.objects for insert
   with check (bucket_id = 'media' and auth.uid()::text = (storage.foldername(name))[1]);
+
+-- ============================================================
+-- spend_credits — the ONLY way credits should ever be deducted.
+-- Runs as the calling user (auth.uid()), so a client can never spend
+-- someone else's credits. Uses an advisory lock keyed to the user so
+-- two simultaneous requests (e.g. two browser tabs) can't both read
+-- the same balance and both succeed, overdrawing the account.
+-- ============================================================
+create or replace function public.spend_credits(
+  p_amount integer,
+  p_reason text,
+  p_job_id bigint default null
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_balance integer;
+begin
+  if v_user_id is null then
+    raise exception 'not_authenticated';
+  end if;
+  if p_amount <= 0 then
+    raise exception 'invalid_amount';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtext(v_user_id::text));
+
+  select coalesce(sum(amount), 0) into v_balance
+  from public.credits_ledger
+  where user_id = v_user_id;
+
+  if v_balance < p_amount then
+    raise exception 'insufficient_credits';
+  end if;
+
+  insert into public.credits_ledger (user_id, amount, reason, job_id)
+  values (v_user_id, -p_amount, p_reason, p_job_id);
+
+  return v_balance - p_amount;
+end;
+$$;
+
+grant execute on function public.spend_credits(integer, text, bigint) to authenticated;
+
+-- ============================================================
+-- refund_credits — used when a paid-for job fails after credits were
+-- already spent (e.g. ElevenLabs errors out mid-generation).
+-- ============================================================
+create or replace function public.refund_credits(
+  p_amount integer,
+  p_reason text,
+  p_job_id bigint default null
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_balance integer;
+begin
+  if v_user_id is null then
+    raise exception 'not_authenticated';
+  end if;
+
+  insert into public.credits_ledger (user_id, amount, reason, job_id)
+  values (v_user_id, p_amount, p_reason, p_job_id);
+
+  select coalesce(sum(amount), 0) into v_balance
+  from public.credits_ledger
+  where user_id = v_user_id;
+
+  return v_balance;
+end;
+$$;
+
+grant execute on function public.refund_credits(integer, text, bigint) to authenticated;

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DashboardPage() {
@@ -40,10 +41,35 @@ export default async function DashboardPage() {
         </span>
       </div>
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Link
+          href="/dashboard/tts"
+          className="rounded-lg border border-zinc-200 p-5 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
+        >
+          <h2 className="font-medium text-zinc-900 dark:text-zinc-50">
+            Text to speech
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500">
+            Turn text into a realistic voice, with speed and style controls.
+          </p>
+        </Link>
+        <Link
+          href="/dashboard/stt"
+          className="rounded-lg border border-zinc-200 p-5 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
+        >
+          <h2 className="font-medium text-zinc-900 dark:text-zinc-50">
+            Speech to text
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500">
+            Upload audio or video and get a transcript back.
+          </p>
+        </Link>
+      </div>
+
       <div className="rounded-lg border border-dashed border-zinc-300 p-6 text-sm text-zinc-500 dark:border-zinc-700">
-        TTS, STT, conversion, and vocal separation tools land here in the
-        next phases. This shell just confirms auth, credits, and the
-        database connection are wired up end to end.
+        Media conversion and vocal separation land in Phase 4, once the
+        background worker is in place. Subscriptions and credit purchases
+        land in Phase 3.
       </div>
     </div>
   );
