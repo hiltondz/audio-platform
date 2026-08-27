@@ -63,53 +63,47 @@ export function SttForm({ initialBalance }: { initialBalance: number }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 max-w-2xl">
-      <div className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-2 text-sm dark:border-zinc-800">
-        <span className="text-zinc-500">Credit balance</span>
-        <span className="font-medium text-zinc-900 dark:text-zinc-50">
-          {balance}
-        </span>
+    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-5">
+      <div className="flex items-center justify-between rounded-xl border border-card-border px-4 py-2.5 text-sm">
+        <span className="text-fg-subtle">Credit balance</span>
+        <span className="font-bold">{balance}</span>
       </div>
 
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 text-sm">
         Audio or video file
         <input
           ref={inputRef}
           type="file"
           accept="audio/*,video/*"
           onChange={handleFileChange}
-          className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-[10px] border border-card-border bg-transparent px-3.5 py-2.5 outline-none focus:border-brand-red/50"
         />
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-fg-subtle">
           Cost is based on the audio&apos;s length and is settled after
           transcription — any difference from the initial hold is refunded.
         </span>
       </label>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
 
       <button
         type="submit"
         disabled={pending || !file}
-        className="self-start rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+        className="self-start rounded-full btn-gradient px-5 py-2.5 text-sm font-bold disabled:opacity-50"
       >
         {pending ? "Transcribing..." : "Transcribe"}
       </button>
 
       {transcript && (
-        <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <div className="card-surface flex flex-col gap-2 p-4">
           <textarea
             readOnly
             rows={10}
             value={transcript}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+            className="rounded-[10px] border border-card-border bg-transparent px-3.5 py-2.5 text-sm outline-none"
           />
           {downloadUrl && (
-            <a
-              href={downloadUrl}
-              download
-              className="text-sm text-zinc-600 underline dark:text-zinc-400"
-            >
+            <a href={downloadUrl} download className="text-sm text-brand-blue-text">
               Download transcript (.txt)
             </a>
           )}

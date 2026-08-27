@@ -60,46 +60,33 @@ export function BillingActions({
 
   return (
     <div className="flex flex-col gap-8">
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
 
       {hasBillingAccount && (
         <button
           type="button"
           onClick={openPortal}
           disabled={pendingId !== null}
-          className="self-start rounded-full border border-zinc-300 px-5 py-2 text-sm font-medium text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-50"
+          className="self-start rounded-full border border-card-border-hi bg-card px-5 py-2 text-sm font-semibold disabled:opacity-50"
         >
           {pendingId === "portal" ? "Opening..." : "Manage billing"}
         </button>
       )}
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-zinc-900 dark:text-zinc-50">
-          Credit packs
-        </h2>
-        <p className="text-sm text-zinc-500">
-          One-time purchase, credits never expire.
-        </p>
+        <h2 className="text-[17px] font-bold">Credit packs</h2>
+        <p className="text-sm text-fg-subtle">One-time purchase, credits never expire.</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {packs.map((pack) => (
-            <div
-              key={pack.id}
-              className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800"
-            >
-              <span className="font-medium text-zinc-900 dark:text-zinc-50">
-                {pack.name}
-              </span>
-              <span className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-                {pack.displayPrice}
-              </span>
-              <span className="text-sm text-zinc-500">
-                {pack.credits} credits
-              </span>
+            <div key={pack.id} className="card-surface flex flex-col gap-1.5 p-5">
+              <span className="font-bold">{pack.name}</span>
+              <span className="text-2xl font-extrabold">{pack.displayPrice}</span>
+              <span className="text-sm text-fg-subtle">{pack.credits} credits</span>
               <button
                 type="button"
                 onClick={() => checkout("pack", pack.id)}
                 disabled={pendingId !== null}
-                className="mt-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+                className="mt-2 rounded-full btn-gradient px-4 py-2 text-sm font-bold disabled:opacity-50"
               >
                 {pendingId === pack.id ? "Loading..." : "Buy"}
               </button>
@@ -109,35 +96,29 @@ export function BillingActions({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-medium text-zinc-900 dark:text-zinc-50">
-          Subscriptions
-        </h2>
-        <p className="text-sm text-zinc-500">
-          Credits refresh automatically every billing period.
-        </p>
+        <h2 className="text-[17px] font-bold">Subscriptions</h2>
+        <p className="text-sm text-fg-subtle">Credits refresh automatically every billing period.</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {plans.map((plan) => {
             const isCurrent = plan.id === currentPlanId;
             return (
               <div
                 key={plan.id}
-                className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-5 dark:border-zinc-800"
+                className={`card-surface flex flex-col gap-1.5 p-5 ${
+                  isCurrent ? "border-brand-red/50 shadow-[0_0_0_1px_rgba(255,30,30,0.3)]" : ""
+                }`}
               >
-                <span className="font-medium text-zinc-900 dark:text-zinc-50">
-                  {plan.name}
-                </span>
-                <span className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-                  {plan.displayPrice}
-                </span>
-                <span className="text-sm text-zinc-500">
-                  {plan.monthlyCredits} credits/mo
-                </span>
-                <span className="text-sm text-zinc-500">{plan.blurb}</span>
+                <span className="font-bold">{plan.name}</span>
+                <span className="text-2xl font-extrabold">{plan.displayPrice}</span>
+                <span className="text-sm text-fg-subtle">{plan.monthlyCredits} credits/mo</span>
+                <span className="text-sm text-fg-subtle">{plan.blurb}</span>
                 <button
                   type="button"
                   onClick={() => checkout("subscription", plan.id)}
                   disabled={pendingId !== null || isCurrent}
-                  className="mt-2 rounded-full bg-zinc-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+                  className={`mt-2 rounded-full px-4 py-2 text-sm font-bold disabled:opacity-50 ${
+                    isCurrent ? "border border-card-border-hi text-fg-muted" : "btn-gradient"
+                  }`}
                 >
                   {isCurrent
                     ? "Current plan"

@@ -32,10 +32,8 @@ export default async function TtsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-          Text to speech
-        </h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
+        <h1 className="text-3xl font-extrabold tracking-tight">Text to speech</h1>
+        <p className="mt-1 text-fg-muted">
           {voices.length > 0
             ? "Pick a voice, write your text, and generate audio."
             : "Voice catalog unavailable — check that ELEVENLABS_API_KEY is set."}

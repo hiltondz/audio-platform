@@ -25,10 +25,8 @@ export default async function SttPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-          Speech to text
-        </h1>
-        <p className="text-zinc-600 dark:text-zinc-400">
+        <h1 className="text-3xl font-extrabold tracking-tight">Speech to text</h1>
+        <p className="mt-1 text-fg-muted">
           Upload an audio or video file (up to 20MB) and get a transcript.
         </p>
       </div>

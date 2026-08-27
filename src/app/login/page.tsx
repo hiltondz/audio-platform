@@ -36,49 +36,48 @@ export default function LoginPage() {
 
   return (
     <div className="flex flex-1 items-center justify-center px-6 py-24">
-      <form
-        onSubmit={handleSubmit}
-        className="flex w-full max-w-sm flex-col gap-4"
-      >
-        <h1 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
-          Log in
-        </h1>
+      <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col gap-4">
+        <Link href="/" className="mb-2 flex items-center gap-2 text-lg font-extrabold">
+          <span className="h-2.5 w-2.5 rounded-full bg-brand-blue" />
+          <span className="brand-wordmark">NoxTune</span>
+        </Link>
+        <h1 className="text-2xl font-bold">Log in</h1>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           Email
           <input
             type="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+            className="rounded-[10px] border border-card-border bg-transparent px-3.5 py-2.5 outline-none focus:border-brand-red/50"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           Password
           <input
             type="password"
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+            className="rounded-[10px] border border-card-border bg-transparent px-3.5 py-2.5 outline-none focus:border-brand-red/50"
           />
         </label>
 
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-brand-red">{error}</p>}
 
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+          className="rounded-full btn-gradient px-5 py-2.5 text-sm font-bold disabled:opacity-50"
         >
           {pending ? "Logging in..." : "Log in"}
         </button>
 
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-sm text-fg-muted">
           No account?{" "}
-          <Link href="/signup" className="underline">
+          <Link href="/signup" className="font-semibold text-brand-blue-text">
             Sign up
           </Link>
         </p>

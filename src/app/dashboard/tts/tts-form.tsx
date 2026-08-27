@@ -62,15 +62,13 @@ export function TtsForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 max-w-2xl">
-      <div className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-2 text-sm dark:border-zinc-800">
-        <span className="text-zinc-500">Credit balance</span>
-        <span className="font-medium text-zinc-900 dark:text-zinc-50">
-          {balance}
-        </span>
+    <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-5">
+      <div className="flex items-center justify-between rounded-xl border border-card-border px-4 py-2.5 text-sm">
+        <span className="text-fg-subtle">Credit balance</span>
+        <span className="font-bold">{balance}</span>
       </div>
 
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 text-sm">
         Text
         <textarea
           required
@@ -79,20 +77,20 @@ export function TtsForm({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Type or paste what you want spoken aloud..."
-          className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-[10px] border border-card-border bg-transparent px-3.5 py-2.5 outline-none focus:border-brand-red/50"
         />
-        <span className="text-xs text-zinc-500">
-          {text.length}/{MAX_CHARACTERS} characters — estimated cost:{" "}
-          {cost} credit{cost === 1 ? "" : "s"}
+        <span className="text-xs text-fg-subtle">
+          {text.length}/{MAX_CHARACTERS} characters — estimated cost: {cost} credit
+          {cost === 1 ? "" : "s"}
         </span>
       </label>
 
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 text-sm">
         Voice
         <select
           value={voiceId}
           onChange={(e) => setVoiceId(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-[10px] border border-card-border bg-transparent px-3.5 py-2.5 outline-none focus:border-brand-red/50"
         >
           {voices.map((voice) => (
             <option key={voice.id} value={voice.id}>
@@ -103,7 +101,7 @@ export function TtsForm({
       </label>
 
       <div className="grid grid-cols-2 gap-4">
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           Speed ({speed.toFixed(2)}x)
           <input
             type="range"
@@ -112,9 +110,10 @@ export function TtsForm({
             step={0.05}
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
+            className="accent-[#FF1E1E]"
           />
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-1.5 text-sm">
           Style ({style.toFixed(2)})
           <input
             type="range"
@@ -123,16 +122,17 @@ export function TtsForm({
             step={0.05}
             value={style}
             onChange={(e) => setStyle(Number(e.target.value))}
+            className="accent-[#FF1E1E]"
           />
         </label>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-brand-red">{error}</p>}
 
       <button
         type="submit"
         disabled={pending || !text || !voiceId || overBudget}
-        className="self-start rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+        className="self-start rounded-full btn-gradient px-5 py-2.5 text-sm font-bold disabled:opacity-50"
       >
         {pending
           ? "Generating..."
@@ -142,13 +142,9 @@ export function TtsForm({
       </button>
 
       {downloadUrl && (
-        <div className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800">
+        <div className="card-surface flex flex-col gap-2 p-4">
           <audio controls src={downloadUrl} className="w-full" />
-          <a
-            href={downloadUrl}
-            download
-            className="text-sm text-zinc-600 underline dark:text-zinc-400"
-          >
+          <a href={downloadUrl} download className="text-sm text-brand-blue-text">
             Download MP3
           </a>
         </div>

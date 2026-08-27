@@ -1,26 +1,110 @@
 @import "tailwindcss";
 
+/*
+ * EquinoX brand tokens — shared across EquinoX's apps (this one: NoxTune).
+ *
+ * Two colors, always: red is the primary brand color (the app wordmark —
+ * NoxTune, here — is always red, in both themes), blue is the secondary/
+ * supporting color (links, secondary badges, status pills). We never
+ * blend red directly into blue in a single gradient — that produces a
+ * purple midpoint, which isn't part of the brand — so every gradient
+ * here is red-to-red or blue-to-blue only.
+ *
+ * Dark mode is *not* driven by `prefers-color-scheme` — it's a user
+ * choice (see src/components/theme-provider.tsx) applied as a `.dark`
+ * class on <html>, so `@custom-variant dark` below keys Tailwind's
+ * `dark:` utilities off that class instead of the OS setting.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --bg-soft: #f6f7fb;
+  --card: #ffffff;
+  --card-border: #e9ebf1;
+  --card-border-hi: #d8dbe8;
+  --fg: #14151a;
+  --fg-muted: #5b5f6d;
+  --fg-subtle: #8b8f9c;
+
+  --brand-red: #ff1e1e;
+  --brand-red-light: #ff6b6b;
+  --brand-blue: #2f6feb;
+  --brand-blue-light: #6ea8ff;
+  --brand-blue-text: #1d4ed8;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 14px -4px rgba(16, 24, 40, 0.08);
+  --glow-red: 0 8px 24px -6px rgba(255, 30, 30, 0.35);
+
+  --radius-lg: 16px;
+  --radius-md: 12px;
+}
+
+.dark {
+  --bg: #050505;
+  --bg-soft: #0c0c12;
+  --card: #0f0f0f;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hi: rgba(255, 255, 255, 0.16);
+  --fg: #f5f5f7;
+  --fg-muted: #a3a3ae;
+  --fg-subtle: #6c6c78;
+
+  --brand-blue-text: #6ea8ff;
+
+  --shadow-card: none;
+  --glow-red: 0 0 0 1px rgba(255, 30, 30, 0.3), 0 10px 26px -6px rgba(255, 30, 30, 0.55),
+    0 0 34px -10px rgba(255, 107, 107, 0.35);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  --color-card-border-hi: var(--card-border-hi);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-brand-red: var(--brand-red);
+  --color-brand-red-light: var(--brand-red-light);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-light: var(--brand-blue-light);
+  --color-brand-blue-text: var(--brand-blue-text);
+  --font-sans: var(--font-poppins);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+
+.dark body {
+  background-image: radial-gradient(680px 420px at 12% -8%, rgba(255, 30, 30, 0.14), transparent 60%),
+    radial-gradient(560px 360px at 92% 0%, rgba(47, 111, 235, 0.14), transparent 55%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  /* Primary CTA — red gradient, matches the brand exactly. */
+  .btn-gradient {
+    background-image: linear-gradient(90deg, var(--brand-red) 0%, var(--brand-red-light) 100%);
+    color: #fff;
+    box-shadow: var(--glow-red);
+  }
+
+  .card-surface {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .brand-wordmark {
+    color: var(--brand-red);
+    font-weight: 800;
+  }
 }
