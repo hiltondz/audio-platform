@@ -19,6 +19,9 @@ export default function DashboardLayout({
           <Link href="/dashboard/stt" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50">
             Speech to text
           </Link>
+          <Link href="/dashboard/billing" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50">
+            Billing
+          </Link>
         </nav>
         <form action={logout}>
           <button

@@ -277,3 +277,51 @@ end;
 $$;
 
 grant execute on function public.refund_credits(integer, text, bigint) to authenticated;
+
+-- ============================================================
+-- grant_credits — the ONLY way credits are added by the Stripe webhook.
+-- Deliberately NOT granted to `authenticated` — only the service-role
+-- key (used only by the webhook route) may call this, since it grants
+-- credits to an arbitrary p_user_id rather than trusting auth.uid().
+-- p_stripe_event_id makes repeated webhook deliveries for the same
+-- event safe (never grants credits twice for one event).
+-- ============================================================
+create or replace function public.grant_credits(
+  p_user_id uuid,
+  p_amount integer,
+  p_reason text,
+  p_stripe_event_id text default null
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_balance integer;
+begin
+  if p_amount <= 0 then
+    raise exception 'invalid_amount';
+  end if;
+
+  if p_stripe_event_id is not null and exists (
+    select 1 from public.credits_ledger where stripe_event_id = p_stripe_event_id
+  ) then
+    select coalesce(sum(amount), 0) into v_balance
+    from public.credits_ledger where user_id = p_user_id;
+    return v_balance;
+  end if;
+
+  insert into public.credits_ledger (user_id, amount, reason, stripe_event_id)
+  values (p_user_id, p_amount, p_reason, p_stripe_event_id);
+
+  select coalesce(sum(amount), 0) into v_balance
+  from public.credits_ledger where user_id = p_user_id;
+
+  return v_balance;
+end;
+$$;
+
+create unique index if not exists credits_ledger_stripe_event_id_key
+  on public.credits_ledger (stripe_event_id)
+  where stripe_event_id is not null;
